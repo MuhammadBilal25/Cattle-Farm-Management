@@ -1,3 +1,4 @@
+import { FINANCE_ROLES } from '../utils/roles';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Layout from '../components/Layout';
@@ -38,11 +39,19 @@ const Dashboard = () => {
     const [activeTab, setActiveTab] = useState('overview');
     const [stats, setStats] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [reducedMotion, setReducedMotion] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
 
     useEffect(() => {
         if (user?.role) {
             fetchStats();
         }
+    }, []);
+
+    useEffect(() => {
+        const preference = matchMedia('(prefers-reduced-motion: reduce)');
+        const update = (event) => setReducedMotion(event.matches);
+        preference.addEventListener('change', update);
+        return () => preference.removeEventListener('change', update);
     }, []);
 
     const fetchStats = async () => {
@@ -62,7 +71,7 @@ const Dashboard = () => {
         { title: 'Health', desc: 'Vaccinations', icon: <Activity size={28} color="#e91e63" />, path: '/health', allowedRoles: ['Admin', 'Manager', 'Vet'] },
         { title: 'Milk', desc: 'Production', icon: <Droplet size={28} color="#03a9f4" />, path: '/milk', allowedRoles: ['Admin', 'Manager', 'Worker'] },
         { title: 'Inventory', desc: 'Supplies', icon: <Package size={28} color="#ff9800" />, path: '/inventory', allowedRoles: ['Admin', 'Manager', 'Worker', 'Accountant', 'Vet'] },
-        { title: 'Finance', desc: 'Accounts', icon: <DollarSign size={28} color="#4caf50" />, path: '/finance', allowedRoles: ['Admin', 'Accountant'] },
+        { title: 'Finance', desc: 'Accounts', icon: <DollarSign size={28} color="#4caf50" />, path: '/finance', allowedRoles: FINANCE_ROLES },
         { title: 'Tasks', desc: 'Work', icon: <CheckSquare size={28} color="#607d8b" />, path: '/tasks' },
     ];
 
@@ -93,8 +102,8 @@ const Dashboard = () => {
             {
                 label: 'Milk Production (Liters)',
                 data: stats?.milk?.trends?.map(d => d.total_liters) || [],
-                borderColor: '#03a9f4',
-                backgroundColor: 'rgba(3, 169, 244, 0.2)',
+                borderColor: '#488969',
+                backgroundColor: 'rgba(72, 137, 105, 0.2)',
                 tension: 0.3,
             },
         ],
@@ -107,12 +116,12 @@ const Dashboard = () => {
             {
                 data: stats?.finance?.expenseBreakdown?.map(item => item.total) || [],
                 backgroundColor: [
-                    '#FF6384',
-                    '#36A2EB',
-                    '#FFCE56',
-                    '#4BC0C0',
-                    '#9966FF',
-                    '#FF9F40'
+                    '#38684f',
+                    '#78a38c',
+                    '#bd9647',
+                    '#6f899a',
+                    '#a46d58',
+                    '#9c82ac'
                 ],
                 borderWidth: 1,
             },
@@ -121,28 +130,22 @@ const Dashboard = () => {
 
     return (
         <Layout>
-            <div style={{ marginBottom: '2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <section className="dashboard-banner">
                 <div>
-                    {user?.role === 'Admin' && (
-                        <h1 style={{ fontSize: '1.8rem', color: '#2c3e50', marginBottom: '0.5rem' }}>{user.farmName || 'Farm Overview'}</h1>
-                    )}
+                    <h1>{user?.farmName || 'Farm Overview'}</h1>
+                    <p>Welcome back{user?.name ? ', ' + user.name : ''}.</p>
                 </div>
                 {user?.role === 'Admin' && (
-                    <button
-                        onClick={() => navigate('/staff')}
-                        style={{ padding: '0.5rem 1rem', borderRadius: '6px', border: '1px solid #ddd', background: 'white', cursor: 'pointer' }}
-                    >
-                        Manage Users
-                    </button>
+                    <button type="button" className="site-button" onClick={() => navigate('/staff')}>Manage Users</button>
                 )}
-            </div>
+            </section>
 
             {loading ? (
                 <div>Loading dashboard...</div>
             ) : (
                 <>
                     {/* Top Row: Key Metrics */}
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>
+                    <div className="metric-grid">
                         <Card style={{ borderTop: '4px solid var(--primary-color)' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                                 <div>
@@ -226,7 +229,7 @@ const Dashboard = () => {
                     </div>
 
                     {/* Middle Row: Charts & Alerts */}
-                    <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '1.5rem', marginBottom: '2rem' }}>
+                    <div className="dashboard-grid">
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
                             <Card title="Milk Production Trend (Last 7 Days)">
                                 <div style={{ height: '300px' }}>
@@ -234,6 +237,7 @@ const Dashboard = () => {
                                         data={milkChartData}
                                         options={{
                                             responsive: true,
+                                            animation: reducedMotion ? false : { duration: 480 },
                                             maintainAspectRatio: false,
                                             plugins: { legend: { position: 'bottom' } }
                                         }}
@@ -270,6 +274,7 @@ const Dashboard = () => {
                                                 data={expenseChartData}
                                                 options={{
                                                     responsive: true,
+                                                    animation: reducedMotion ? false : { duration: 480 },
                                                     maintainAspectRatio: false,
                                                     plugins: {
                                                         legend: { position: 'right' },
@@ -353,7 +358,7 @@ const Dashboard = () => {
                             </Card>
 
                             <Card title="Quick Modules">
-                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                                <div className="responsive-grid">
                                     {modules.map((mod, idx) => {
                                         const isAllowed = !mod.allowedRoles || (user && mod.allowedRoles.includes(user.role));
                                         return (

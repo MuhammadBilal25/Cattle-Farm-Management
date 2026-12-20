@@ -115,7 +115,7 @@ const FarmDetails = () => {
                                 <p style={{ color: '#666', margin: 0 }}>{farm.location || 'Location not set'}</p>
                             </div>
 
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '2rem', marginBottom: '2rem' }}>
+                            <div className="responsive-grid" style={{ marginBottom: '2rem' }}>
                                 <div>
                                     <h4 style={{ color: '#666', marginBottom: '1rem', borderBottom: '2px solid #e8f5e9', paddingBottom: '0.5rem' }}>Contact Information</h4>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1rem' }}>
@@ -159,7 +159,7 @@ const FarmDetails = () => {
                                 />
                             </div>
 
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '1.5rem', marginBottom: '1.5rem' }}>
+                            <div className="responsive-grid" style={{ marginBottom: '1.5rem' }}>
                                 <div>
                                     <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500', color: 'var(--text-main)' }}>
                                         Location

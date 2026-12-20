@@ -1,12 +1,10 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
 import Footer from '../components/common/Footer';
-import Button from '../components/common/Button';
-import { ArrowLeft, Briefcase, MapPin, Clock } from 'lucide-react';
-import logo from '../assets/logo2.png';
+import PublicHeader from '../components/PublicHeader';
+import { Briefcase, MapPin, Clock } from 'lucide-react';
+import { supportEmailLink } from '../utils/supportEmail';
 
 const Careers = () => {
-    const navigate = useNavigate();
 
     const positions = [
         {
@@ -33,63 +31,31 @@ const Careers = () => {
     ];
 
     return (
-        <div style={{
-            minHeight: '100vh',
-            display: 'flex',
-            flexDirection: 'column',
-            backgroundColor: '#f8fafc',
-            fontFamily: "'Inter', sans-serif"
-        }}>
-            <header style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                padding: '1.5rem 2rem',
-                backgroundColor: 'white',
-                boxShadow: '0 1px 2px rgba(0,0,0,0.05)'
-            }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', cursor: 'pointer' }} onClick={() => navigate('/')}>
-                    <img src={logo} alt="Cattle Farm Logo" style={{ height: '40px', width: 'auto' }} />
-                    <span style={{ fontSize: '1.25rem', fontWeight: '700', color: '#1e293b' }}>CattleFarm</span>
-                </div>
-                <Button variant="ghost" onClick={() => navigate('/')} style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-                    <ArrowLeft size={18} /> Back to Home
-                </Button>
-            </header>
+        <div className="public-page">
+            <PublicHeader />
 
-            <main style={{ flex: 1, padding: '4rem 2rem', maxWidth: '1000px', margin: '0 auto', width: '100%' }}>
+            <main className="enter-view" style={{ flex: 1, padding: '4rem 2rem', maxWidth: '1000px', margin: '0 auto', width: '100%' }}>
                 <div style={{ textAlign: 'center', marginBottom: '4rem' }}>
-                    <h1 style={{ fontSize: '2.5rem', fontWeight: '800', color: '#0f172a', marginBottom: '1rem' }}>Join Our Team</h1>
+                    <h1 style={{ marginBottom: '1rem' }}>Join Our Team</h1>
                     <p style={{ fontSize: '1.1rem', color: '#64748b', maxWidth: '600px', margin: '0 auto' }}>
                         We are passionate about modernizing agriculture. If you are too, we'd love to hear from you.
                     </p>
                 </div>
 
                 <div style={{ display: 'grid', gap: '1.5rem' }}>
-                    {positions.map((job, index) => (
-                        <div key={index} style={{
+                    {positions.map(job => (
+                        <div key={job.title} className="job-card" style={{
                             backgroundColor: 'white',
                             padding: '2rem',
                             borderRadius: '12px',
                             border: '1px solid #e2e8f0',
                             transition: 'all 0.2s',
-                            cursor: 'pointer'
                         }}
-                            onMouseEnter={(e) => {
-                                e.currentTarget.style.transform = 'translateY(-2px)';
-                                e.currentTarget.style.boxShadow = '0 10px 15px -3px rgba(0, 0, 0, 0.1)';
-                                e.currentTarget.style.borderColor = 'var(--primary-color)';
-                            }}
-                            onMouseLeave={(e) => {
-                                e.currentTarget.style.transform = 'translateY(0)';
-                                e.currentTarget.style.boxShadow = 'none';
-                                e.currentTarget.style.borderColor = '#e2e8f0';
-                            }}
                         >
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem' }}>
                                 <div>
                                     <h3 style={{ fontSize: '1.25rem', fontWeight: '600', color: '#1e293b', marginBottom: '0.5rem' }}>{job.title}</h3>
-                                    <div style={{ display: 'flex', gap: '1rem', color: '#64748b', fontSize: '0.9rem', marginBottom: '1rem' }}>
+                                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', color: '#64748b', fontSize: '0.9rem', marginBottom: '1rem' }}>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
                                             <Briefcase size={16} /> {job.department}
                                         </div>
@@ -102,7 +68,9 @@ const Careers = () => {
                                     </div>
                                     <p style={{ color: '#475569', lineHeight: '1.6' }}>{job.description}</p>
                                 </div>
-                                <Button variant="secondary" style={{ whiteSpace: 'nowrap' }}>Apply Now</Button>
+                                <a href={supportEmailLink(`Job application: ${job.title}`, 'Please introduce yourself and attach your résumé.')} className="site-button site-button-outline">
+                                    Apply by email
+                                </a>
                             </div>
                         </div>
                     ))}

@@ -4,6 +4,9 @@ const dotenv = require('dotenv');
 
 dotenv.config();
 
+const { protect } = require('./middleware/authMiddleware');
+const { getFarm } = require('./controllers/farmController');
+
 const app = express();
 
 // Middleware
@@ -23,6 +26,7 @@ app.use('/api/finance', require('./routes/transactionRoutes'));
 app.use('/api/tasks', require('./routes/taskRoutes'));
 app.use('/api/reports', require('./routes/reportRoutes'));
 app.use('/api/farm', require('./routes/farmRoutes'));
+app.get('/api/farms', protect, getFarm);
 
 // Test Route
 app.get('/', (req, res) => {

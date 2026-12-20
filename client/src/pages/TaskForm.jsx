@@ -1,3 +1,4 @@
+import { hasRole, MANAGEMENT_ROLES } from '../utils/roles';
 import React, { useState, useEffect } from 'react';
 import { api } from '../utils/api';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -11,6 +12,7 @@ import { ArrowLeft, Save, Trash2, CheckSquare } from 'lucide-react';
 const TaskForm = () => {
     const { id } = useParams();
     const navigate = useNavigate();
+    const canManage = hasRole(MANAGEMENT_ROLES);
     const isEditMode = !!id;
 
     const [formData, setFormData] = useState({
@@ -23,37 +25,42 @@ const TaskForm = () => {
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
+    const [loadedTaskId, setLoadedTaskId] = useState(null);
+    const taskReady = !isEditMode || loadedTaskId === id;
 
     useEffect(() => {
-        fetchUsers();
-        if (isEditMode) {
-            fetchTaskDetails();
-        }
-    }, [id]);
+        let active = true;
 
-    const fetchUsers = async () => {
-        try {
-            const data = await api.get('/api/users');
-            setUsers(data.map(u => ({ value: u.id, label: `${u.name} (${u.role})` })));
-        } catch (err) {
-            console.error('Failed to fetch users');
+        if (canManage) {
+            api.get('/api/users')
+                .then((data) => {
+                    if (active) setUsers(data.map(u => ({ value: u.id, label: `${u.name} (${u.role})` })));
+                })
+                .catch((err) => {
+                    if (active) setError(err.message || 'Failed to load staff for assignment');
+                });
         }
-    };
 
-    const fetchTaskDetails = async () => {
-        try {
-            const data = await api.get(`/api/tasks/${id}`);
-            setFormData({
-                description: data.description,
-                assigned_to: data.assigned_to || '',
-                due_date: data.due_date ? data.due_date.split('T')[0] : '',
-                status: data.status,
-                priority: data.priority
-            });
-        } catch (err) {
-            setError('Failed to fetch task details');
+        if (id) {
+            api.get(`/api/tasks/${id}`)
+                .then((data) => {
+                    if (!active) return;
+                    setFormData({
+                        description: data.description,
+                        assigned_to: data.assignedToId || '',
+                        due_date: data.due_date ? data.due_date.split('T')[0] : '',
+                        status: data.status,
+                        priority: data.priority
+                    });
+                    setLoadedTaskId(id);
+                })
+                .catch((err) => {
+                    if (active) setError(err.message || 'Failed to fetch task details');
+                });
         }
-    };
+
+        return () => { active = false; };
+    }, [id, canManage]);
 
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -61,12 +68,13 @@ const TaskForm = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (!taskReady) return;
         setLoading(true);
         setError('');
 
         try {
             if (isEditMode) {
-                await api.put(`/api/tasks/${id}`, formData);
+                await api.put(`/api/tasks/${id}`, canManage ? formData : { status: formData.status });
             } else {
                 await api.post('/api/tasks', formData);
             }
@@ -83,7 +91,7 @@ const TaskForm = () => {
         try {
             await api.delete(`/api/tasks/${id}`);
             navigate('/tasks');
-        } catch (err) {
+        } catch {
             alert('Failed to delete task');
         }
     };
@@ -107,34 +115,40 @@ const TaskForm = () => {
                             label="Task Description"
                             name="description"
                             value={formData.description}
+                            disabled={!taskReady || !canManage}
                             onChange={handleChange}
                             required
                             placeholder="e.g. Vaccinate Herd A"
                         />
 
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
-                            <Select
-                                label="Assign To"
-                                name="assigned_to"
-                                value={formData.assigned_to}
-                                onChange={handleChange}
-                                options={[{ value: '', label: 'Unassigned' }, ...users]}
-                            />
+                        <div className="responsive-grid">
+                            {canManage && (
+                                <Select
+                                    label="Assign To"
+                                    name="assigned_to"
+                                    value={formData.assigned_to}
+                                    disabled={!taskReady}
+                                    onChange={handleChange}
+                                    options={[{ value: '', label: 'Unassigned' }, ...users]}
+                                />
+                            )}
                             <Input
                                 type="date"
                                 label="Due Date"
                                 name="due_date"
                                 value={formData.due_date}
+                                disabled={!taskReady || !canManage}
                                 onChange={handleChange}
                                 required
                             />
                         </div>
 
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+                        <div className="responsive-grid">
                             <Select
                                 label="Priority"
                                 name="priority"
                                 value={formData.priority}
+                                disabled={!taskReady || !canManage}
                                 onChange={handleChange}
                                 options={[
                                     { value: 'High', label: 'High' },
@@ -146,6 +160,7 @@ const TaskForm = () => {
                                 label="Status"
                                 name="status"
                                 value={formData.status}
+                                disabled={!taskReady}
                                 onChange={handleChange}
                                 options={[
                                     { value: 'Pending', label: 'Pending' },
@@ -159,12 +174,13 @@ const TaskForm = () => {
                             <Button
                                 type="submit"
                                 isLoading={loading}
+                                disabled={!taskReady}
                                 style={{ flex: 1 }}
                             >
                                 <Save size={18} /> {isEditMode ? 'Update Task' : 'Create Task'}
                             </Button>
 
-                            {isEditMode && (
+                            {isEditMode && taskReady && canManage && (
                                 <Button
                                     type="button"
                                     variant="danger"

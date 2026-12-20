@@ -2,7 +2,7 @@ const { Cattle } = require('../models');
 
 // @desc    Add new cattle
 // @route   POST /api/cattle
-// @access  Private (Admin/Manager/Vet/Worker)
+// @access  Private (Admin/Manager/Vet)
 exports.createCattle = async (req, res) => {
     try {
         const { tag_number, breed, dob, gender, weight, category, photo_url, status } = req.body;
@@ -10,15 +10,6 @@ exports.createCattle = async (req, res) => {
 
         // Sanitize weight (handle empty string from frontend)
         const sanitizedWeight = (weight === '' || weight === undefined || weight === null) ? null : weight;
-
-        // Check unique tag within farm
-        const existingCattle = await Cattle.findOne({
-            where: { tag_number, farmId }
-        });
-
-        if (existingCattle) {
-            return res.status(400).json({ message: 'Cattle with this Tag Number already exists in your farm' });
-        }
 
         const cattle = await Cattle.create({
             tag_number,
@@ -34,6 +25,9 @@ exports.createCattle = async (req, res) => {
 
         res.status(201).json(cattle);
     } catch (error) {
+        if (error.name === 'SequelizeUniqueConstraintError') {
+            return res.status(400).json({ message: 'Cattle with this Tag Number already exists in your farm' });
+        }
         console.error(error);
         res.status(500).json({ message: 'Server Error' });
     }
@@ -105,6 +99,9 @@ exports.updateCattle = async (req, res) => {
         await cattle.update(updates);
         res.json(cattle);
     } catch (error) {
+        if (error.name === 'SequelizeUniqueConstraintError') {
+            return res.status(400).json({ message: 'Cattle with this Tag Number already exists in your farm' });
+        }
         console.error(error);
         res.status(500).json({ message: 'Server Error' });
     }

@@ -1,160 +1,103 @@
-import React from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Home, Users, ClipboardList, Activity, Droplet, Package, DollarSign, LogOut, Menu, X, CheckSquare, Info } from 'lucide-react';
-import Button from './common/Button';
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { Activity, ArrowLeftToLine, ArrowRightToLine, CheckSquare, ClipboardList, DollarSign, Droplet, Home, Info, Leaf, LogOut, Menu, Package, Users, X } from 'lucide-react';
+import { FINANCE_ROLES, MANAGEMENT_ROLES } from '../utils/roles';
 
-import logo from '../assets/logo2.png';
+const navigation = [
+    { label: 'Dashboard', path: '/dashboard', icon: Home },
+    { label: 'Cattle', path: '/cattle', icon: ClipboardList, roles: ['Admin', 'Manager', 'Vet'] },
+    { label: 'Health', path: '/health', icon: Activity, roles: ['Admin', 'Manager', 'Vet'] },
+    { label: 'Milk', path: '/milk', icon: Droplet, roles: ['Admin', 'Manager', 'Worker'] },
+    { label: 'Inventory', path: '/inventory', icon: Package },
+    { label: 'Finance', path: '/finance', icon: DollarSign, roles: FINANCE_ROLES },
+    { label: 'Tasks', path: '/tasks', icon: CheckSquare },
+    { label: 'Staff', path: '/staff', icon: Users, roles: MANAGEMENT_ROLES },
+    { label: 'Farm Details', path: '/farm-details', icon: Info }
+];
 
-const Layout = ({ children }) => {
-    // ... existing hook calls ...
-    const [isSidebarOpen, setIsSidebarOpen] = React.useState(true);
+export default function Layout({ children }) {
+    const [compact, setCompact] = useState(() => localStorage.getItem('sidebar-compact') === 'true');
+    const [drawer, setDrawer] = useState(false);
+    const drawerRef = useRef(null);
+    const menuButton = useRef(null);
     const location = useLocation();
     const navigate = useNavigate();
     const user = JSON.parse(localStorage.getItem('user'));
+    const page = navigation.find(({ path }) => location.pathname === path || location.pathname.startsWith(path + '/'));
+    const initials = user?.name?.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase() || 'CC';
 
-    const handleLogout = () => {
+    useEffect(() => {
+        const dialog = drawerRef.current;
+        if (drawer && !dialog.open) dialog.showModal();
+        if (!drawer && dialog.open) dialog.close();
+    }, [drawer]);
+
+    useEffect(() => {
+        const desktop = matchMedia('(min-width: 761px)');
+        const closeOnDesktop = (event) => {
+            if (event.matches) setDrawer(false);
+        };
+        desktop.addEventListener('change', closeOnDesktop);
+        return () => desktop.removeEventListener('change', closeOnDesktop);
+    }, []);
+
+    const toggleCompact = () => {
+        localStorage.setItem('sidebar-compact', String(!compact));
+        setCompact(!compact);
+    };
+
+    const logout = () => {
         localStorage.removeItem('token');
         localStorage.removeItem('user');
         navigate('/login');
     };
 
-    const navItems = [
-        { label: 'Dashboard', path: '/dashboard', icon: <Home size={24} /> },
-        { label: 'Staff', path: '/staff', icon: <Users size={24} />, allowedRoles: ['Admin', 'Manager'] },
-        { label: 'Cattle', path: '/cattle', icon: <ClipboardList size={24} />, allowedRoles: ['Admin', 'Manager', 'Vet'] },
-        { label: 'Health', path: '/health', icon: <Activity size={24} />, allowedRoles: ['Admin', 'Manager', 'Vet'] },
-        { label: 'Milk', path: '/milk', icon: <Droplet size={24} />, allowedRoles: ['Admin', 'Manager', 'Worker'] },
-        { label: 'Inventory', path: '/inventory', icon: <Package size={24} />, allowedRoles: ['Admin', 'Manager', 'Worker', 'Accountant', 'Vet'] },
-        { label: 'Finance', path: '/finance', icon: <DollarSign size={24} />, allowedRoles: ['Admin', 'Accountant'] },
-        { label: 'Tasks', path: '/tasks', icon: <CheckSquare size={24} /> },
-        { label: 'Farm Details', path: '/farm-details', icon: <Info size={24} /> },
-    ];
+    const renderNavigation = (mobile) => (
+        <>
+            <div className="workspace-side-head">
+                <Link to="/dashboard" className="workspace-brand" aria-label="Cattle Corner dashboard" onClick={() => setDrawer(false)}>
+                    <span className="brand-mark"><Leaf size={21} /></span>
+                    <span className="workspace-brand-label">Cattle Corner</span>
+                </Link>
+                {mobile && <button type="button" className="icon-control" aria-label="Close navigation" onClick={() => setDrawer(false)}><X size={21} /></button>}
+            </div>
+            <nav className="workspace-nav" aria-label="Farm navigation">
+                {navigation.filter(item => !item.roles || item.roles.includes(user?.role)).map(({ label, path, icon: Icon }) => (
+                    <NavLink key={path} title={label} to={path} className="workspace-link" onClick={() => setDrawer(false)}>
+                        {React.createElement(Icon, { size: 19, strokeWidth: 1.8, 'aria-hidden': true })}<span>{label}</span>
+                    </NavLink>
+                ))}
+            </nav>
+            <div className="workspace-side-foot">
+                {!mobile && <button type="button" className="workspace-link" onClick={toggleCompact} title={compact ? 'Expand sidebar' : 'Collapse sidebar'}>
+                    {compact ? <ArrowRightToLine size={19} /> : <ArrowLeftToLine size={19} />}<span>{compact ? 'Expand sidebar' : 'Collapse sidebar'}</span>
+                </button>}
+                <button type="button" className="workspace-link" onClick={logout} title="Logout"><LogOut size={19} /><span>Logout</span></button>
+            </div>
+        </>
+    );
 
     return (
-        <div style={{ display: 'flex', height: '100vh', backgroundColor: '#f8f9fa' }}>
-            {/* Sidebar */}
-            <aside style={{
-                width: isSidebarOpen ? '260px' : '80px',
-                backgroundColor: 'white',
-                borderRight: '1px solid #eee',
-                display: 'flex',
-                flexDirection: 'column',
-                transition: 'width 0.3s ease',
-                position: 'fixed',
-                height: '100%',
-                zIndex: 100,
-                overflow: 'hidden' // Prevent scrolling
+        <div className={compact ? 'workspace workspace-compact' : 'workspace'}>
+            <a href="#workspace-content" className="skip-link">Skip to content</a>
+            <aside className="workspace-sidebar">{renderNavigation(false)}</aside>
+            <dialog ref={drawerRef} id="workspace-mobile-menu" className="workspace-drawer" onClose={() => {
+                setDrawer(false);
+                menuButton.current?.focus();
             }}>
-                <div style={{ padding: isSidebarOpen ? '1rem' : '1rem 0', borderBottom: '1px solid #eee', display: 'flex', alignItems: 'center', justifyContent: 'center', height: '70px', position: 'relative' }}>
-                    {isSidebarOpen ? (
-                        <>
-                            <div style={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
-                                <h2 style={{ fontSize: '1.5rem', color: '#1b5e20', margin: 0, fontWeight: '900', letterSpacing: '-0.5px' }}>Cattle Corner</h2>
-                            </div>
-                            <button onClick={() => setIsSidebarOpen(!isSidebarOpen)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#666', padding: 0, position: 'absolute', right: '1rem' }}>
-                                <X size={20} />
-                            </button>
-                        </>
-                    ) : (
-                        <button onClick={() => setIsSidebarOpen(!isSidebarOpen)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#333', padding: '0.5rem', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #eee', borderRadius: '4px' }}>
-                            <Menu size={24} />
-                        </button>
-                    )}
-                </div>
-
-                <nav style={{
-                    flex: 1,
-                    padding: '0.5rem',
-                    overflow: 'hidden' // Ensure it doesn't push footer out
-                }}>
-                    <ul style={{ listStyle: 'none', padding: 0 }}>
-                        {navItems.map((item) => {
-                            const isAllowed = !item.allowedRoles || (user && item.allowedRoles.includes(user.role));
-                            const isActive = location.pathname.startsWith(item.path);
-
-                            return (
-                                <li key={item.path} style={{ marginBottom: '2px' }}>
-                                    {isAllowed ? (
-                                        <Link
-                                            to={item.path}
-                                            style={{
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                padding: '0.5rem 0.8rem',
-                                                borderRadius: '8px',
-                                                textDecoration: 'none',
-                                                color: isActive ? 'var(--primary-color)' : '#666',
-                                                backgroundColor: isActive ? '#e8f5e9' : 'transparent',
-                                                fontWeight: isActive ? '600' : 'normal',
-                                                justifyContent: isSidebarOpen ? 'flex-start' : 'center',
-                                                gap: isSidebarOpen ? '0.8rem' : 0
-                                            }}
-                                            title={!isSidebarOpen ? item.label : ''}
-                                        >
-                                            {item.icon}
-                                            {isSidebarOpen && <span>{item.label}</span>}
-                                        </Link>
-                                    ) : (
-                                        <div
-                                            style={{
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                padding: '0.5rem 0.8rem',
-                                                borderRadius: '8px',
-                                                color: '#bbb', // Grayed out
-                                                backgroundColor: 'transparent',
-                                                cursor: 'not-allowed', // Not clickable
-                                                justifyContent: isSidebarOpen ? 'flex-start' : 'center',
-                                                gap: isSidebarOpen ? '0.8rem' : 0,
-                                                opacity: 0.6
-                                            }}
-                                            title={!isSidebarOpen ? item.label : ''}
-                                        >
-                                            {item.icon}
-                                            {isSidebarOpen && <span>{item.label}</span>}
-                                        </div>
-                                    )}
-                                </li>
-                            );
-                        })}
-                    </ul>
-                </nav>
-
-                <div style={{ padding: '1rem', borderTop: '1px solid #eee' }}>
-                    <Button
-                        variant="ghost"
-                        onClick={handleLogout}
-                        style={{ width: '100%', justifyContent: isSidebarOpen ? 'flex-start' : 'center', color: '#d32f2f' }}
-                    >
-                        <LogOut size={isSidebarOpen ? 24 : 28} style={{ marginRight: isSidebarOpen ? '0.5rem' : 0 }} />
-                        {isSidebarOpen && 'Logout'}
-                    </Button>
-                </div>
-            </aside>
-
-            {/* Main Content */}
-            <main style={{
-                flex: 1,
-                marginLeft: isSidebarOpen ? '260px' : '80px',
-                transition: 'margin-left 0.3s ease',
-                padding: '2rem',
-                overflowY: 'auto'
-            }}>
-                <header style={{ marginBottom: '2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <div>
-                        <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#333' }}>
-                            {navItems.find(i => location.pathname.startsWith(i.path))?.label || 'Dashboard'}
-                        </h2>
-                        <p style={{ color: '#666', marginTop: '0.25rem' }}>Welcome back, {user?.name}</p>
-                    </div>
-                    <div style={{ display: 'flex', gap: '1rem' }}>
-                        {/* Could put global actions or notifications here */}
+                {renderNavigation(true)}
+            </dialog>
+            <div className="workspace-body">
+                <header className="workspace-topbar">
+                    <button ref={menuButton} type="button" className="icon-control mobile-menu" aria-label="Open navigation" aria-expanded={drawer} aria-controls="workspace-mobile-menu" onClick={() => setDrawer(true)}><Menu size={22} /></button>
+                    <div className="workspace-trail"><span>Workspace</span><span aria-hidden="true">/</span><strong>{page?.label || 'Dashboard'}</strong></div>
+                    <div className="workspace-account">
+                        <span className="workspace-avatar" aria-hidden="true">{initials}</span>
+                        <div><strong>{user?.name || 'Farm account'}</strong><small>{user?.role}</small></div>
                     </div>
                 </header>
-                {children}
-            </main>
+                <main id="workspace-content" key={location.pathname} className="workspace-content enter-view" tabIndex={-1}>{children}</main>
+            </div>
         </div>
     );
-};
-
-export default Layout;
+}

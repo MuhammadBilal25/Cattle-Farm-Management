@@ -1,32 +1,27 @@
 import React from 'react';
 
-const Card = ({ children, title, action, className = '', style = {}, onClick }) => {
+export default function Card({ children, title, action, className = '', style, onClick }) {
     return (
         <div
-            className={`card ${className}`}
+            className={['card', onClick && 'card-interactive', className].filter(Boolean).join(' ')}
             onClick={onClick}
-            style={{
-                backgroundColor: 'white',
-                borderRadius: '12px',
-                boxShadow: '0 4px 6px rgba(0,0,0,0.05)',
-                padding: '1.5rem',
-                border: '1px solid #f0f0f0',
-                transition: onClick ? 'transform 0.2s, box-shadow 0.2s' : 'none',
-                cursor: onClick ? 'pointer' : 'default',
-                ...style
-            }}
-            onMouseOver={(e) => onClick && (e.currentTarget.style.transform = 'translateY(-2px)')}
-            onMouseOut={(e) => onClick && (e.currentTarget.style.transform = 'translateY(0)')}
+            role={onClick ? 'button' : undefined}
+            tabIndex={onClick ? 0 : undefined}
+            onKeyDown={onClick ? (event) => {
+                if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
+                    event.preventDefault();
+                    onClick(event);
+                }
+            } : undefined}
+            style={style}
         >
             {(title || action) && (
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', borderBottom: '1px solid #f5f5f5', paddingBottom: '1rem' }}>
-                    {title && <h3 style={{ margin: 0, fontSize: '1.25rem', color: 'var(--text-main)' }}>{title}</h3>}
-                    {action && <div>{action}</div>}
+                <div className="card-heading">
+                    {title && <h3>{title}</h3>}
+                    {action}
                 </div>
             )}
             {children}
         </div>
     );
-};
-
-export default Card;
+}

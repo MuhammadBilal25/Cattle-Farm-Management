@@ -1,3 +1,4 @@
+import { hasRole, MANAGEMENT_ROLES } from '../utils/roles';
 import React, { useState, useEffect } from 'react';
 import { api } from '../utils/api';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -11,6 +12,7 @@ import { ArrowLeft, Save, Trash2 } from 'lucide-react';
 const InventoryForm = () => {
     const { id } = useParams();
     const navigate = useNavigate();
+    const canManage = hasRole(MANAGEMENT_ROLES);
     const isEditMode = !!id;
 
     const [formData, setFormData] = useState({
@@ -41,7 +43,7 @@ const InventoryForm = () => {
                 low_stock_threshold: data.low_stock_threshold,
                 supplier_info: data.supplier_info || ''
             });
-        } catch (err) {
+        } catch {
             setError('Failed to fetch item details');
         }
     };
@@ -57,7 +59,7 @@ const InventoryForm = () => {
 
         try {
             if (isEditMode) {
-                await api.put(`/api/inventory/${id}`, formData);
+                await api.put(`/api/inventory/${id}`, canManage ? formData : { quantity: formData.quantity });
             } else {
                 await api.post('/api/inventory', formData);
             }
@@ -74,7 +76,7 @@ const InventoryForm = () => {
         try {
             await api.delete(`/api/inventory/${id}`);
             navigate('/inventory');
-        } catch (err) {
+        } catch {
             alert('Failed to delete item');
         }
     };
@@ -98,16 +100,18 @@ const InventoryForm = () => {
                             label="Item Name"
                             name="item_name"
                             value={formData.item_name}
+                            disabled={!canManage}
                             onChange={handleChange}
                             required
                             placeholder="e.g. Dairy Feed, Antibiotics"
                         />
 
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+                        <div className="responsive-grid">
                             <Select
                                 label="Category"
                                 name="category"
                                 value={formData.category}
+                                disabled={!canManage}
                                 onChange={handleChange}
                                 options={[
                                     { value: 'Feed', label: 'Feed' },
@@ -120,13 +124,14 @@ const InventoryForm = () => {
                                 label="Unit"
                                 name="unit"
                                 value={formData.unit}
+                                disabled={!canManage}
                                 onChange={handleChange}
                                 required
                                 placeholder="e.g. kg, liters, doses"
                             />
                         </div>
 
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+                        <div className="responsive-grid">
                             <Input
                                 type="number"
                                 label="Current Quantity"
@@ -141,6 +146,7 @@ const InventoryForm = () => {
                                 label="Low Stock Alert Level"
                                 name="low_stock_threshold"
                                 value={formData.low_stock_threshold}
+                                disabled={!canManage}
                                 onChange={handleChange}
                                 required
                                 step="0.01"
@@ -151,6 +157,7 @@ const InventoryForm = () => {
                             label="Supplier Info"
                             name="supplier_info"
                             value={formData.supplier_info}
+                            disabled={!canManage}
                             onChange={handleChange}
                             placeholder="Optional: Supplier Name / Phone"
                         />
@@ -164,7 +171,7 @@ const InventoryForm = () => {
                                 <Save size={18} /> {isEditMode ? 'Update Item' : 'Save Item'}
                             </Button>
 
-                            {isEditMode && (
+                            {isEditMode && canManage && (
                                 <Button
                                     type="button"
                                     variant="danger"

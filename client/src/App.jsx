@@ -7,6 +7,8 @@ import Dashboard from './pages/Dashboard';
 import About from './pages/About';
 import Contact from './pages/Contact';
 import Careers from './pages/Careers';
+import PublicInfo from './pages/PublicInfo';
+import { publicPages } from './pages/publicPages';
 import FarmDetails from './pages/FarmDetails';
 import CattleList from './pages/CattleList';
 import CattleForm from './pages/CattleForm';
@@ -21,6 +23,7 @@ import FinanceForm from './pages/FinanceForm';
 import TaskList from './pages/TaskList';
 import TaskForm from './pages/TaskForm';
 import StaffList from './pages/StaffList';
+import { MANAGEMENT_ROLES, INVENTORY_EDIT_ROLES, FINANCE_ROLES } from './utils/roles';
 
 // Protected Route Component
 const ProtectedRoute = ({ children, roles }) => {
@@ -49,6 +52,9 @@ const App = () => {
         <Route path="/about" element={<About />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/careers" element={<Careers />} />
+        {publicPages.map(({ path, ...page }) => (
+          <Route key={path} path={path} element={<PublicInfo {...page} />} />
+        ))}
 
         {/* Protected Dashboard */}
         <Route
@@ -160,7 +166,7 @@ const App = () => {
         <Route
           path="/inventory/add"
           element={
-            <ProtectedRoute roles={['Admin', 'Manager', 'Worker', 'Accountant', 'Vet']}>
+            <ProtectedRoute roles={MANAGEMENT_ROLES}>
               <InventoryForm />
             </ProtectedRoute>
           }
@@ -168,7 +174,7 @@ const App = () => {
         <Route
           path="/inventory/edit/:id"
           element={
-            <ProtectedRoute roles={['Admin', 'Manager', 'Worker', 'Accountant', 'Vet']}>
+            <ProtectedRoute roles={INVENTORY_EDIT_ROLES}>
               <InventoryForm />
             </ProtectedRoute>
           }
@@ -178,7 +184,7 @@ const App = () => {
         <Route
           path="/finance"
           element={
-            <ProtectedRoute roles={['Admin', 'Accountant']}>
+            <ProtectedRoute roles={FINANCE_ROLES}>
               <FinanceList />
             </ProtectedRoute>
           }
@@ -186,7 +192,7 @@ const App = () => {
         <Route
           path="/finance/add"
           element={
-            <ProtectedRoute roles={['Admin', 'Accountant']}>
+            <ProtectedRoute roles={FINANCE_ROLES}>
               <FinanceForm />
             </ProtectedRoute>
           }
@@ -194,7 +200,7 @@ const App = () => {
         <Route
           path="/finance/edit/:id"
           element={
-            <ProtectedRoute roles={['Admin', 'Accountant']}>
+            <ProtectedRoute roles={FINANCE_ROLES}>
               <FinanceForm />
             </ProtectedRoute>
           }
@@ -212,7 +218,7 @@ const App = () => {
         <Route
           path="/tasks/add"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute roles={MANAGEMENT_ROLES}>
               <TaskForm />
             </ProtectedRoute>
           }

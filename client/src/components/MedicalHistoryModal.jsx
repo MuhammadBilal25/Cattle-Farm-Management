@@ -44,7 +44,7 @@ const MedicalHistoryModal = ({ cattle, onClose }) => {
     };
 
     return (
-        <div style={{
+        <div className="modal-backdrop" style={{
             position: 'fixed',
             top: 0,
             left: 0,
@@ -57,7 +57,7 @@ const MedicalHistoryModal = ({ cattle, onClose }) => {
             zIndex: 1000,
             padding: '2rem'
         }}>
-            <div style={{
+            <div className="modal-panel" style={{
                 backgroundColor: 'white',
                 borderRadius: '12px',
                 width: '100%',

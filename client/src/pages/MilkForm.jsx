@@ -1,3 +1,4 @@
+import { hasRole, MANAGEMENT_ROLES } from '../utils/roles';
 import React, { useState, useEffect } from 'react';
 import { api } from '../utils/api';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -11,6 +12,7 @@ import { ArrowLeft, Save, Trash2 } from 'lucide-react';
 const MilkForm = () => {
     const { id } = useParams();
     const navigate = useNavigate();
+    const canDelete = hasRole(MANAGEMENT_ROLES);
     const isEditMode = !!id;
 
     const [formData, setFormData] = useState({
@@ -34,12 +36,10 @@ const MilkForm = () => {
 
     const fetchCattle = async () => {
         try {
-            // Filter only Dairy cows ideally, but generic fetch is fine for now
-            const data = await api.get('/api/cattle');
-            const dairyCows = data.filter(c => c.category === 'Dairy' || c.gender === 'Female');
-            setCattleList(dairyCows.map(c => ({ value: c.id, label: `${c.tag_number} - ${c.breed}` })));
+            const cattle = await api.get('/api/milk/cattle');
+            setCattleList(cattle.map(c => ({ value: c.id, label: `${c.tag_number} - ${c.breed}` })));
         } catch (err) {
-            console.error('Failed to fetch cattle list');
+            setError(err.message || 'Failed to load cattle for milk records');
         }
     };
 
@@ -54,7 +54,7 @@ const MilkForm = () => {
                 quantity_liters: data.quantity_liters,
                 fat_content: data.fat_content || ''
             });
-        } catch (err) {
+        } catch {
             setError('Failed to fetch record details');
         } finally {
             setFetching(false);
@@ -89,7 +89,7 @@ const MilkForm = () => {
         try {
             await api.delete(`/api/milk/${id}`);
             navigate('/milk');
-        } catch (err) {
+        } catch {
             alert('Failed to delete record');
         }
     };
@@ -123,7 +123,7 @@ const MilkForm = () => {
                             disabled={isEditMode}
                         />
 
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+                        <div className="responsive-grid">
                             <Input
                                 type="date"
                                 label="Date"
@@ -146,7 +146,7 @@ const MilkForm = () => {
                             />
                         </div>
 
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+                        <div className="responsive-grid">
                             <Input
                                 type="number"
                                 label="Quantity (Liters)"
@@ -177,7 +177,7 @@ const MilkForm = () => {
                                 <Save size={18} /> {isEditMode ? 'Update Record' : 'Save Record'}
                             </Button>
 
-                            {isEditMode && (
+                            {isEditMode && canDelete && (
                                 <Button
                                     type="button"
                                     variant="danger"

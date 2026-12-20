@@ -72,7 +72,10 @@ exports.updateItem = async (req, res) => {
             return res.status(404).json({ message: 'Item not found' });
         }
 
-        await item.update(req.body);
+        const fields = req.user.role === 'Worker'
+            ? ['quantity']
+            : ['item_name', 'category', 'quantity', 'unit', 'low_stock_threshold', 'supplier_info'];
+        await item.update(req.body, { fields });
         res.json(item);
     } catch (error) {
         console.error('Error updating item:', error);

@@ -36,17 +36,17 @@ This document explains the technical details of your project, including the tech
 | :--- | :--- |
 | **config/** | Contains database configuration (connecting to PostgreSQL). |
 | **models/** | **The "Schema".** Defines the structure of your data. E.g., `Farm.js` defines that a Farm has a `name`, `location`, etc. |
-| **routes/** | **The "Map".** Defines the URLs. E.g., `farmRoutes.js` says that `GET /api/farms` should go to the `getAllFarms` controller. |
+| **routes/** | **The "Map".** Defines the URLs. E.g., `farmRoutes.js` says that `GET /api/farm` should go to the `getFarm` controller. |
 | **controllers/** | **The "Logic".** Functions that do the actual work. E.g., `farmController.js` will ask the Model for data and send it back to the user. |
 | **middleware/** | Functions that run *between* the request and the controller. E.g., `authMiddleware.js` checks if the user has a valid Token. |
 | **dtos/** | **Data Transfer Objects.** Filters data before sending it. E.g., removing a password from a User object before sending it to the frontend. |
 
 ### C. How the Backend Works (The Flow)
-1. **Request:** Frontend sends a request to `GET /api/farms`.
+1. **Request:** Frontend sends a request to `GET /api/farm`.
 2. **Route:** `server/index.js` sends it to `farmRoutes.js`.
 3. **Middleware:** Checks if the user is logged in (if protected).
 4. **Controller:** `farmController.js` runs.
-5. **Model:** Controller calls `Farm.findAll()`.
+5. **Model:** Controller calls `Farm.findByPk()` with the signed-in user’s farm ID.
 6. **Database:** Sequelize gets data from PostgreSQL.
 7. **Response:** Controller sends JSON data back to Frontend.
 

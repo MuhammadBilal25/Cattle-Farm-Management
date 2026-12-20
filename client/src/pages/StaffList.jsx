@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { hasRole } from '../utils/roles';
 import { api } from '../utils/api';
-import { useNavigate } from 'react-router-dom';
 import { Edit, Trash2, Plus, Users, X } from 'lucide-react';
 import Layout from '../components/Layout';
 import Table from '../components/common/Table';
@@ -10,6 +10,7 @@ import Input from '../components/common/Input';
 import Select from '../components/common/Select';
 
 const StaffList = () => {
+    const canManage = hasRole(['Admin']);
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(true);
     const [showForm, setShowForm] = useState(false);
@@ -128,16 +129,18 @@ const StaffList = () => {
 
     return (
         <Layout>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+            <div className="list-heading">
                 <h1 style={{ fontSize: '1.8rem', color: '#333' }}>Staff Management</h1>
-                <Button onClick={() => {
-                    setEditingUser(null);
-                    setFormData({ name: '', email: '', password: '', role: 'Worker' });
-                    setShowForm(true);
-                    setFormError('');
-                }}>
-                    <Plus size={18} /> Add New Staff
-                </Button>
+                {canManage && (
+                    <Button onClick={() => {
+                        setEditingUser(null);
+                        setFormData({ name: '', email: '', password: '', role: 'Worker' });
+                        setShowForm(true);
+                        setFormError('');
+                    }}>
+                        <Plus size={18} /> Add New Staff
+                    </Button>
+                )}
             </div>
 
             {showForm && (
@@ -152,7 +155,7 @@ const StaffList = () => {
                         {formError && <div style={{ color: '#c62828', marginBottom: '1rem', textAlign: 'center' }}>{formError}</div>}
 
                         <form onSubmit={handleFormSubmit}>
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '1.5rem' }}>
+                            <div className="responsive-grid">
                                 <Input
                                     label="Name"
                                     name="name"
@@ -206,7 +209,7 @@ const StaffList = () => {
             <Table
                 columns={columns}
                 data={users}
-                actions={renderActions}
+                actions={canManage ? renderActions : undefined}
                 isLoading={loading && !showForm}
                 emptyMessage="No staff members found."
             />

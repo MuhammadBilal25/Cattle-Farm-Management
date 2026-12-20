@@ -8,7 +8,7 @@ const { protect, authorize } = require('../middleware/authMiddleware');
 router.post('/', protect, authorize('Admin'), register);
 
 // Get all users (Admin only)
-router.get('/', protect, authorize('Admin'), getUsers);
+router.get('/', protect, authorize('Admin', 'Manager'), getUsers);
 
 // Update user (Admin only)
 router.put('/:id', protect, authorize('Admin'), updateUser);

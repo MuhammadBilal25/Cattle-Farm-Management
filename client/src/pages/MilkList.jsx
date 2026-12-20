@@ -1,3 +1,4 @@
+import { hasRole, MANAGEMENT_ROLES } from '../utils/roles';
 import React, { useState, useEffect } from 'react';
 import { api } from '../utils/api';
 import { useNavigate } from 'react-router-dom';
@@ -12,6 +13,7 @@ const MilkList = () => {
     const [loading, setLoading] = useState(true);
     const [dateFilter, setDateFilter] = useState('');
     const navigate = useNavigate();
+    const canDelete = hasRole(MANAGEMENT_ROLES);
 
     const fetchRecords = async () => {
         try {
@@ -107,14 +109,16 @@ const MilkList = () => {
                     >
                         <Edit2 size={16} />
                     </Button>
-                    <Button
-                        variant="ghost"
-                        onClick={() => handleDelete(row.morning.id)}
-                        style={{ padding: '0.15rem 0.4rem', fontSize: '0.8rem', color: '#c62828' }}
-                        title="Delete Morning Record"
-                    >
-                        <Trash2 size={16} />
-                    </Button>
+                    {canDelete && (
+                        <Button
+                            variant="ghost"
+                            onClick={() => handleDelete(row.morning.id)}
+                            style={{ padding: '0.15rem 0.4rem', fontSize: '0.8rem', color: '#c62828' }}
+                            title="Delete Morning Record"
+                        >
+                            <Trash2 size={16} />
+                        </Button>
+                    )}
                 </div>
             )}
             {row.evening && (
@@ -128,14 +132,16 @@ const MilkList = () => {
                     >
                         <Edit2 size={16} />
                     </Button>
-                    <Button
-                        variant="ghost"
-                        onClick={() => handleDelete(row.evening.id)}
-                        style={{ padding: '0.15rem 0.4rem', fontSize: '0.8rem', color: '#c62828' }}
-                        title="Delete Evening Record"
-                    >
-                        <Trash2 size={16} />
-                    </Button>
+                    {canDelete && (
+                        <Button
+                            variant="ghost"
+                            onClick={() => handleDelete(row.evening.id)}
+                            style={{ padding: '0.15rem 0.4rem', fontSize: '0.8rem', color: '#c62828' }}
+                            title="Delete Evening Record"
+                        >
+                            <Trash2 size={16} />
+                        </Button>
+                    )}
                 </div>
             )}
         </div>
@@ -143,7 +149,7 @@ const MilkList = () => {
 
     return (
         <Layout>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+            <div className="list-heading">
                 <h1 style={{ fontSize: '1.8rem', color: '#333' }}>Milk Production</h1>
                 <Button onClick={() => navigate('/milk/add')}>
                     <Plus size={18} /> Log Production

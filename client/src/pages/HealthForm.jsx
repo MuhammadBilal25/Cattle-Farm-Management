@@ -1,3 +1,4 @@
+import { hasRole, MANAGEMENT_ROLES } from '../utils/roles';
 import React, { useState, useEffect } from 'react';
 import { api } from '../utils/api';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -11,6 +12,7 @@ import { ArrowLeft, Save, Trash2 } from 'lucide-react';
 const HealthForm = () => {
     const { id } = useParams();
     const navigate = useNavigate();
+    const canDelete = hasRole(MANAGEMENT_ROLES);
     const isEditMode = !!id;
 
     const [formData, setFormData] = useState({
@@ -39,7 +41,7 @@ const HealthForm = () => {
         try {
             const data = await api.get('/api/cattle');
             setCattleList(data.map(c => ({ value: c.id, label: `${c.tag_number} - ${c.breed}` })));
-        } catch (err) {
+        } catch {
             console.error('Failed to fetch cattle list');
         }
     };
@@ -58,7 +60,7 @@ const HealthForm = () => {
                 notes: data.notes || '',
                 status: data.status || 'Pending'
             });
-        } catch (err) {
+        } catch {
             setError('Failed to fetch record details');
         }
     };
@@ -91,7 +93,7 @@ const HealthForm = () => {
         try {
             await api.delete(`/api/health/${id}`);
             navigate('/health');
-        } catch (err) {
+        } catch {
             alert('Failed to delete record');
         }
     };
@@ -111,7 +113,7 @@ const HealthForm = () => {
                     {error && <div style={{ color: 'var(--error-color)', marginBottom: '1rem', textAlign: 'center' }}>{error}</div>}
 
                     <form onSubmit={handleSubmit}>
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '1.5rem' }}>
+                        <div className="responsive-grid">
                             <Select
                                 label="Select Cattle"
                                 name="cattleId"
@@ -134,7 +136,7 @@ const HealthForm = () => {
                             />
                         </div>
 
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '1.5rem' }}>
+                        <div className="responsive-grid">
                             <Input
                                 type="date"
                                 label="Date"
@@ -153,7 +155,7 @@ const HealthForm = () => {
                         </div>
 
                         {formData.type === 'Vaccination' && (
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '1.5rem' }}>
+                            <div className="responsive-grid">
                                 <Input
                                     label="Vaccine Name"
                                     name="vaccine_name"
@@ -178,7 +180,7 @@ const HealthForm = () => {
                         )}
 
                         {formData.type === 'Treatment' && (
-                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+                            <div className="responsive-grid">
                                 <Input
                                     label="Diagnosis"
                                     name="diagnosis"
@@ -213,7 +215,7 @@ const HealthForm = () => {
                                 <Save size={18} /> {isEditMode ? 'Update Record' : 'Save Record'}
                             </Button>
 
-                            {isEditMode && (
+                            {isEditMode && canDelete && (
                                 <Button
                                     type="button"
                                     variant="danger"

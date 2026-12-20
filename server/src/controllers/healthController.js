@@ -68,7 +68,7 @@ exports.getHealthRecordById = async (req, res) => {
 // Create new health record
 exports.createHealthRecord = async (req, res) => {
     try {
-        const { cattleId, type, date, diagnosis, treatment, vaccine_name, next_due_date, notes } = req.body;
+        const { cattleId, type, date, diagnosis, treatment, vaccine_name, next_due_date, notes, status } = req.body;
 
         // Verify cattle belongs to farm
         const cattle = await Cattle.findOne({
@@ -87,8 +87,9 @@ exports.createHealthRecord = async (req, res) => {
             diagnosis,
             treatment,
             vaccine_name,
-            next_due_date,
-            notes
+            next_due_date: next_due_date || null,
+            notes,
+            status
         });
 
         res.status(201).json(record);
@@ -109,7 +110,11 @@ exports.updateHealthRecord = async (req, res) => {
             return res.status(404).json({ message: 'Record not found' });
         }
 
-        await record.update(req.body);
+        const updates = { ...req.body };
+        if (updates.next_due_date === '') updates.next_due_date = null;
+        await record.update(updates, {
+            fields: ['type', 'date', 'diagnosis', 'treatment', 'vaccine_name', 'next_due_date', 'notes', 'status']
+        });
         res.json(record);
     } catch (error) {
         console.error('Error updating health record:', error);

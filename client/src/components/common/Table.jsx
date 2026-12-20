@@ -1,75 +1,37 @@
 import React from 'react';
+import { Inbox } from 'lucide-react';
 
-const Table = ({ columns, data, actions, isLoading, emptyMessage = 'No data found' }) => {
+export default function Table({ columns, data, actions, isLoading, emptyMessage = 'No data found' }) {
     if (isLoading) {
-        return <div style={{ padding: '2rem', textAlign: 'center', color: '#666' }}>Loading data...</div>;
+        return <div className="table-state" role="status"><span className="ui-spinner" aria-hidden="true" /> Loading data…</div>;
     }
 
-    if (!data || data.length === 0) {
-        return (
-            <div style={{
-                padding: '3rem',
-                textAlign: 'center',
-                backgroundColor: 'white',
-                borderRadius: '8px',
-                border: '1px solid #eee',
-                color: '#666'
-            }}>
-                {emptyMessage}
-            </div>
-        );
+    if (!data?.length) {
+        return <div className="table-state"><Inbox size={26} strokeWidth={1.5} aria-hidden="true" />{emptyMessage}</div>;
     }
 
     return (
-        <div style={{ overflowX: 'auto', borderRadius: '8px', border: '1px solid #eee' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', backgroundColor: 'white' }}>
-                <thead style={{ backgroundColor: '#f8f9fa', borderBottom: '2px solid #eee' }}>
+        <div className="table-frame" tabIndex={0} role="region" aria-label="Records table">
+            <table className="data-table">
+                <thead>
                     <tr>
-                        {columns.map((col, idx) => (
-                            <th
-                                key={idx}
-                                style={{
-                                    padding: '1rem',
-                                    textAlign: col.align || 'left',
-                                    fontWeight: '600',
-                                    color: '#444',
-                                    fontSize: '0.9rem',
-                                    textTransform: 'uppercase',
-                                    letterSpacing: '0.5px'
-                                }}
-                            >
-                                {col.header}
-                            </th>
+                        {columns.map(col => (
+                            <th scope="col" key={col.header} style={{ textAlign: col.align || 'left' }}>{col.header}</th>
                         ))}
-                        {actions && <th style={{ padding: '1rem', textAlign: 'right' }}>Actions</th>}
+                        {actions && <th scope="col" className="table-actions">Actions</th>}
                     </tr>
                 </thead>
                 <tbody>
-                    {data.map((row, rowIdx) => (
-                        <tr key={row.id || rowIdx} style={{ borderBottom: '1px solid #eee', transition: 'background-color 0.2s' }}>
-                            {columns.map((col, colIdx) => (
-                                <td
-                                    key={colIdx}
-                                    style={{
-                                        padding: '1rem',
-                                        textAlign: col.align || 'left',
-                                        color: '#333'
-                                    }}
-                                >
-                                    {col.render ? col.render(row) : row[col.accessor]}
-                                </td>
+                    {data.map((row, index) => (
+                        <tr key={row.id || index}>
+                            {columns.map(col => (
+                                <td key={col.header} style={{ textAlign: col.align || 'left' }}>{col.render ? col.render(row) : row[col.accessor]}</td>
                             ))}
-                            {actions && (
-                                <td style={{ padding: '1rem', textAlign: 'right' }}>
-                                    {actions(row)}
-                                </td>
-                            )}
+                            {actions && <td className="table-actions">{actions(row)}</td>}
                         </tr>
                     ))}
                 </tbody>
             </table>
         </div>
     );
-};
-
-export default Table;
+}

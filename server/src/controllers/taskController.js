@@ -1,5 +1,7 @@
 const { Task, User } = require('../models');
-const { Op } = require('sequelize');
+const managementRoles = ['Admin', 'Manager'];
+
+const findAssignee = (id, farmId) => User.findOne({ where: { id, farmId }, attributes: ['id'] });
 
 // Get all tasks
 exports.getTasks = async (req, res) => {
@@ -7,23 +9,15 @@ exports.getTasks = async (req, res) => {
         const { status, assignedTo } = req.query;
         const whereClause = { farmId: req.user.farmId };
 
-        console.log('DEBUG: User Role:', req.user.role, 'User ID:', req.user.id);
-
         if (status) whereClause.status = status;
 
         // Role-based filtering
-        if (!['Admin', 'Manager'].includes(req.user.role)) {
-            // Restrict to tasks assigned to the current user
-            // We use Op.or to include tasks assigned explicitly OR potentially unassigned if logic requires (usually just assigned)
-            // But per request: "only shown the vet it wil nit shown the Worker" -> implies strict assignment check.
+        if (!managementRoles.includes(req.user.role)) {
             whereClause.assignedToId = req.user.id;
-            console.log('DEBUG: Restricting query to assignedToId:', req.user.id);
         } else {
             // If Admin/Manager, allow filtering by assignedTo query param
             if (assignedTo) whereClause.assignedToId = assignedTo;
         }
-
-        console.log('DEBUG: Final WhereClause:', JSON.stringify(whereClause, null, 2));
 
         const tasks = await Task.findAll({
             where: whereClause,
@@ -45,7 +39,7 @@ exports.getTaskById = async (req, res) => {
         const whereClause = { id: req.params.id, farmId: req.user.farmId };
 
         // Role-based security: Non-Admins/Managers can only view their own assigned tasks
-        if (!['Admin', 'Manager'].includes(req.user.role)) {
+        if (!managementRoles.includes(req.user.role)) {
             whereClause.assignedToId = req.user.id;
         }
 
@@ -66,9 +60,13 @@ exports.getTaskById = async (req, res) => {
 exports.createTask = async (req, res) => {
     try {
         const { description, assigned_to, due_date, status, priority } = req.body;
+        const farmId = req.user.farmId;
+        if (assigned_to && !await findAssignee(assigned_to, farmId)) {
+            return res.status(400).json({ message: 'Select an assignee from your farm' });
+        }
 
         const task = await Task.create({
-            farmId: req.user.farmId,
+            farmId,
             title: description, // Use description as title since frontend sends description
             description,
             assignedToId: assigned_to || null, // Map frontend 'assigned_to' to DB 'assignedToId'
@@ -90,7 +88,8 @@ exports.updateTask = async (req, res) => {
         const whereClause = { id: req.params.id, farmId: req.user.farmId };
 
         // Role-based security: Non-Admins/Managers can only update their own assigned tasks
-        if (!['Admin', 'Manager'].includes(req.user.role)) {
+        const canManage = managementRoles.includes(req.user.role);
+        if (!canManage) {
             whereClause.assignedToId = req.user.id;
         }
 
@@ -100,7 +99,16 @@ exports.updateTask = async (req, res) => {
 
         if (!task) return res.status(404).json({ message: 'Task not found or unauthorized' });
 
-        await task.update(req.body);
+        if (canManage) {
+            const { description, assigned_to, due_date, status, priority } = req.body;
+            const assignedToId = assigned_to !== undefined ? assigned_to || null : req.body.assignedToId;
+            if (assignedToId && !await findAssignee(assignedToId, req.user.farmId)) {
+                return res.status(400).json({ message: 'Select an assignee from your farm' });
+            }
+            await task.update({ description, assignedToId, due_date, status, priority });
+        } else {
+            await task.update({ status: req.body.status });
+        }
         res.json(task);
     } catch (error) {
         console.error('Error updating task:', error);

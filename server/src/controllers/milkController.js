@@ -1,6 +1,23 @@
 const { MilkProduction, Cattle } = require('../models');
 const { Op } = require('sequelize');
 
+exports.getMilkCattle = async (req, res) => {
+    try {
+        const cattle = await Cattle.findAll({
+            where: {
+                farmId: req.user.farmId,
+                [Op.or]: [{ category: 'Dairy' }, { gender: 'Female' }]
+            },
+            attributes: ['id', 'tag_number', 'breed'],
+            order: [['tag_number', 'ASC']]
+        });
+        res.json(cattle);
+    } catch (error) {
+        console.error('Error fetching milk cattle:', error);
+        res.status(500).json({ message: 'Server error' });
+    }
+};
+
 // Get all milk records
 exports.getMilkRecords = async (req, res) => {
     try {

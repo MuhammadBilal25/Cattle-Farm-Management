@@ -1,3 +1,4 @@
+import { hasRole, MANAGEMENT_ROLES } from '../utils/roles';
 import React, { useState, useEffect } from 'react';
 import { api } from '../utils/api';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -11,6 +12,7 @@ import { ArrowLeft, Save, Trash2 } from 'lucide-react';
 const CattleForm = () => {
     const { id } = useParams();
     const navigate = useNavigate();
+    const canDelete = hasRole(MANAGEMENT_ROLES);
     const isEditMode = !!id;
 
     const [formData, setFormData] = useState({
@@ -45,7 +47,7 @@ const CattleForm = () => {
                 status: data.status,
                 photo_url: data.photo_url || ''
             });
-        } catch (err) {
+        } catch {
             setError('Failed to fetch cattle details');
         }
     };
@@ -83,7 +85,7 @@ const CattleForm = () => {
         try {
             await api.delete(`/api/cattle/${id}`);
             navigate('/cattle');
-        } catch (err) {
+        } catch {
             alert('Failed to delete record');
         }
     };
@@ -103,7 +105,7 @@ const CattleForm = () => {
                     {error && <div style={{ color: 'var(--error-color)', marginBottom: '1rem', textAlign: 'center' }}>{error}</div>}
 
                     <form onSubmit={handleSubmit}>
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '1.5rem' }}>
+                        <div className="responsive-grid">
                             <Input
                                 label="Tag Number"
                                 name="tag_number"
@@ -122,7 +124,7 @@ const CattleForm = () => {
                             />
                         </div>
 
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '1.5rem' }}>
+                        <div className="responsive-grid">
                             <Input
                                 type="date"
                                 label="Date of Birth"
@@ -143,7 +145,7 @@ const CattleForm = () => {
                             />
                         </div>
 
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '1.5rem' }}>
+                        <div className="responsive-grid">
                             <Select
                                 label="Category"
                                 name="category"
@@ -187,7 +189,7 @@ const CattleForm = () => {
                                 <Save size={18} /> {isEditMode ? 'Update Record' : 'Save Record'}
                             </Button>
 
-                            {isEditMode && (
+                            {isEditMode && canDelete && (
                                 <Button
                                     type="button"
                                     variant="danger"

@@ -1,3 +1,4 @@
+import { hasRole, MANAGEMENT_ROLES, INVENTORY_EDIT_ROLES } from '../utils/roles';
 import React, { useState, useEffect } from 'react';
 import { api } from '../utils/api';
 import { useNavigate } from 'react-router-dom';
@@ -12,6 +13,8 @@ const InventoryList = () => {
     const [loading, setLoading] = useState(true);
     const [categoryFilter, setCategoryFilter] = useState('');
     const navigate = useNavigate();
+    const canManage = hasRole(MANAGEMENT_ROLES);
+    const canEdit = hasRole(INVENTORY_EDIT_ROLES);
 
     const fetchInventory = async () => {
         try {
@@ -67,31 +70,37 @@ const InventoryList = () => {
 
     const renderActions = (row) => (
         <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
-            <Button
-                variant="ghost"
-                onClick={() => navigate(`/inventory/edit/${row.id}`)}
-                style={{ padding: '0.25rem 0.5rem', fontSize: '0.9rem', color: 'var(--primary-color)' }}
-                title="Edit"
-            >
-                <Edit size={16} />
-            </Button>
-            <Button
-                variant="ghost"
-                onClick={() => handleDelete(row.id)}
-                style={{ padding: '0.25rem 0.5rem', fontSize: '0.9rem', color: '#c62828' }}
-            >
-                <Trash2 size={16} />
-            </Button>
+            {canEdit && (
+                <Button
+                    variant="ghost"
+                    onClick={() => navigate(`/inventory/edit/${row.id}`)}
+                    style={{ padding: '0.25rem 0.5rem', fontSize: '0.9rem', color: 'var(--primary-color)' }}
+                    title="Edit"
+                >
+                    <Edit size={16} />
+                </Button>
+            )}
+            {canManage && (
+                <Button
+                    variant="ghost"
+                    onClick={() => handleDelete(row.id)}
+                    style={{ padding: '0.25rem 0.5rem', fontSize: '0.9rem', color: '#c62828' }}
+                >
+                    <Trash2 size={16} />
+                </Button>
+            )}
         </div>
     );
 
     return (
         <Layout>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+            <div className="list-heading">
                 <h1 style={{ fontSize: '1.8rem', color: '#333' }}>Inventory & Feed</h1>
-                <Button onClick={() => navigate('/inventory/add')}>
-                    <Plus size={18} /> Add Item
-                </Button>
+                {canManage && (
+                    <Button onClick={() => navigate('/inventory/add')}>
+                        <Plus size={18} /> Add Item
+                    </Button>
+                )}
             </div>
 
             <div style={{ backgroundColor: 'white', padding: '1rem', borderRadius: '8px', border: '1px solid #eee', marginBottom: '1.5rem', display: 'flex', gap: '1rem', alignItems: 'center' }}>

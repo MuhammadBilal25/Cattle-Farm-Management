@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 const Select = ({
     label,
@@ -10,8 +10,9 @@ const Select = ({
     error,
     disabled = false
 }) => {
+    const id = useId();
     return (
-        <div style={{ marginBottom: '1rem' }}>
+        <div className="form-field">
             {label && (
                 <label style={{
                     display: 'block',
@@ -23,21 +24,15 @@ const Select = ({
                 </label>
             )}
             <select
+                id={id}
+                className="input-field"
                 name={name}
                 value={value}
                 onChange={onChange}
                 disabled={disabled}
                 required={required}
-                style={{
-                    width: '100%',
-                    padding: '0.75rem',
-                    borderRadius: '6px',
-                    border: error ? '1px solid var(--error-color)' : '1px solid #ddd',
-                    fontSize: '1rem',
-                    backgroundColor: disabled ? '#f5f5f5' : 'white',
-                    outline: 'none',
-                    cursor: 'pointer'
-                }}
+                aria-invalid={error ? true : undefined}
+                aria-describedby={error ? id + "-error" : undefined}
             >
                 {options.map((opt, idx) => (
                     <option key={idx} value={opt.value}>
@@ -45,7 +40,7 @@ const Select = ({
                     </option>
                 ))}
             </select>
-            {error && <span style={{ color: 'var(--error-color)', fontSize: '0.85rem', marginTop: '0.25rem', display: 'block' }}>{error}</span>}
+            {error && <span className="form-error" id={id + "-error"}>{error}</span>}
         </div>
     );
 };

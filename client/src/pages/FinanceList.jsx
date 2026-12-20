@@ -1,3 +1,4 @@
+import { hasRole, MANAGEMENT_ROLES } from '../utils/roles';
 import React, { useState, useEffect } from 'react';
 import { api } from '../utils/api';
 import { useNavigate } from 'react-router-dom';
@@ -20,6 +21,7 @@ const FinanceList = () => {
     const [reportYear, setReportYear] = useState(new Date().getFullYear());
 
     const navigate = useNavigate();
+    const canDelete = hasRole(MANAGEMENT_ROLES);
 
     const fetchData = async () => {
         try {
@@ -117,19 +119,21 @@ const FinanceList = () => {
             >
                 <Edit size={16} />
             </Button>
-            <Button
-                variant="ghost"
-                onClick={() => handleDelete(row.id)}
-                style={{ padding: '0.25rem 0.5rem', fontSize: '0.9rem', color: '#c62828' }}
-            >
-                <Trash2 size={16} />
-            </Button>
+            {canDelete && (
+                <Button
+                    variant="ghost"
+                    onClick={() => handleDelete(row.id)}
+                    style={{ padding: '0.25rem 0.5rem', fontSize: '0.9rem', color: '#c62828' }}
+                >
+                    <Trash2 size={16} />
+                </Button>
+            )}
         </div>
     );
 
     return (
         <Layout>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+            <div className="list-heading">
                 <h1 style={{ fontSize: '1.8rem', color: '#333' }}>Financial Management</h1>
                 <Button onClick={() => navigate('/finance/add')}>
                     <Plus size={18} /> Add Transaction

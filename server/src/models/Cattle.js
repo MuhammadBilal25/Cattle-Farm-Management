@@ -10,7 +10,6 @@ const Cattle = sequelize.define('Cattle', {
     tag_number: {
         type: DataTypes.STRING,
         allowNull: false,
-        unique: true,
     },
     farmId: {
         type: DataTypes.UUID,
@@ -46,6 +45,7 @@ const Cattle = sequelize.define('Cattle', {
     },
 }, {
     timestamps: true,
+    indexes: [{ name: 'cattle_farm_tag_unique', unique: true, fields: ['farmId', 'tag_number'] }],
 });
 
 module.exports = Cattle;

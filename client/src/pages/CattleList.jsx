@@ -1,3 +1,4 @@
+import { hasRole, MANAGEMENT_ROLES } from '../utils/roles';
 import React, { useState, useEffect } from 'react';
 import { api } from '../utils/api';
 import { useNavigate } from 'react-router-dom';
@@ -17,6 +18,7 @@ const CattleList = () => {
     });
     const [selectedCattleForHistory, setSelectedCattleForHistory] = useState(null);
     const navigate = useNavigate();
+    const canDelete = hasRole(MANAGEMENT_ROLES);
 
     const fetchCattle = async () => {
         try {
@@ -98,20 +100,22 @@ const CattleList = () => {
             >
                 <Edit size={16} />
             </Button>
-            <Button
-                variant="ghost"
-                onClick={() => handleDelete(row.id)}
-                style={{ padding: '0.25rem 0.5rem', fontSize: '0.9rem', color: '#c62828' }}
-                title="Delete"
-            >
-                <Trash2 size={16} />
-            </Button>
+            {canDelete && (
+                <Button
+                    variant="ghost"
+                    onClick={() => handleDelete(row.id)}
+                    style={{ padding: '0.25rem 0.5rem', fontSize: '0.9rem', color: '#c62828' }}
+                    title="Delete"
+                >
+                    <Trash2 size={16} />
+                </Button>
+            )}
         </div>
     );
 
     return (
         <Layout>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+            <div className="list-heading">
                 <h1 style={{ fontSize: '1.8rem', color: '#333' }}>Cattle Management</h1>
                 <Button onClick={() => navigate('/cattle/add')}>
                     <Plus size={18} /> Add New Cattle

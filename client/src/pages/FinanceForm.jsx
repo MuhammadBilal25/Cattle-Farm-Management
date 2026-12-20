@@ -1,3 +1,4 @@
+import { hasRole, MANAGEMENT_ROLES } from '../utils/roles';
 import React, { useState, useEffect } from 'react';
 import { api } from '../utils/api';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -11,6 +12,7 @@ import { ArrowLeft, Save, Trash2 } from 'lucide-react';
 const FinanceForm = () => {
     const { id } = useParams();
     const navigate = useNavigate();
+    const canDelete = hasRole(MANAGEMENT_ROLES);
     const isEditMode = !!id;
 
     const [formData, setFormData] = useState({
@@ -39,7 +41,7 @@ const FinanceForm = () => {
                 date: data.date ? data.date.split('T')[0] : '',
                 description: data.description || ''
             });
-        } catch (err) {
+        } catch {
             setError('Failed to fetch transaction details');
         }
     };
@@ -72,7 +74,7 @@ const FinanceForm = () => {
         try {
             await api.delete(`/api/finance/${id}`);
             navigate('/finance');
-        } catch (err) {
+        } catch {
             alert('Failed to delete transaction');
         }
     };
@@ -111,7 +113,7 @@ const FinanceForm = () => {
                     {error && <div style={{ color: 'var(--error-color)', marginBottom: '1rem', textAlign: 'center' }}>{error}</div>}
 
                     <form onSubmit={handleSubmit}>
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+                        <div className="responsive-grid">
                             <Select
                                 label="Type"
                                 name="type"
@@ -131,7 +133,7 @@ const FinanceForm = () => {
                             />
                         </div>
 
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+                        <div className="responsive-grid">
                             <Input
                                 type="number"
                                 label="Amount"
@@ -169,7 +171,7 @@ const FinanceForm = () => {
                                 <Save size={18} /> {isEditMode ? 'Update Transaction' : 'Save Transaction'}
                             </Button>
 
-                            {isEditMode && (
+                            {isEditMode && canDelete && (
                                 <Button
                                     type="button"
                                     variant="danger"

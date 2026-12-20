@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 const Input = ({
     label,
@@ -7,12 +7,16 @@ const Input = ({
     value,
     onChange,
     placeholder,
+    min,
+    max,
+    step,
     required = false,
     error,
     disabled = false
 }) => {
+    const id = useId();
     return (
-        <div style={{ marginBottom: '1rem' }}>
+        <div className="form-field">
             {label && (
                 <label style={{
                     display: 'block',
@@ -24,26 +28,22 @@ const Input = ({
                 </label>
             )}
             <input
+                id={id}
                 type={type}
                 name={name}
                 value={value}
                 onChange={onChange}
                 placeholder={placeholder}
+                min={min}
+                max={max}
+                step={step}
                 disabled={disabled}
                 required={required}
-                className="input-field" // Utilizing global CSS class but we could scope it here too
-                style={{
-                    width: '100%',
-                    padding: '0.75rem',
-                    borderRadius: '6px',
-                    border: error ? '1px solid var(--error-color)' : '1px solid #ddd',
-                    fontSize: '1rem',
-                    backgroundColor: disabled ? '#f5f5f5' : 'white',
-                    outline: 'none',
-                    transition: 'border-color 0.2s'
-                }}
+                className="input-field"
+                aria-invalid={error ? true : undefined}
+                aria-describedby={error ? id + "-error" : undefined}
             />
-            {error && <span style={{ color: 'var(--error-color)', fontSize: '0.85rem', marginTop: '0.25rem', display: 'block' }}>{error}</span>}
+            {error && <span className="form-error" id={id + "-error"}>{error}</span>}
         </div>
     );
 };

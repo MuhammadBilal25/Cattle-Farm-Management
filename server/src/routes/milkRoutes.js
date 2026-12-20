@@ -3,6 +3,7 @@ const router = express.Router();
 const { protect, authorize } = require('../middleware/authMiddleware');
 const {
     getMilkRecords,
+    getMilkCattle,
     getMilkRecordById,
     createMilkRecord,
     updateMilkRecord,
@@ -12,6 +13,7 @@ const {
 router.use(protect);
 
 router.get('/', getMilkRecords);
+router.get('/cattle', authorize('Admin', 'Manager', 'Worker'), getMilkCattle);
 router.get('/:id', getMilkRecordById);
 router.post('/', authorize('Admin', 'Manager', 'Worker'), createMilkRecord);
 router.put('/:id', authorize('Admin', 'Manager', 'Worker'), updateMilkRecord);
